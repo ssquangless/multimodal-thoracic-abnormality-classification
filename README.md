@@ -150,85 +150,16 @@ Sau đó vector 1152 chiều được đưa qua một projection network để �
 
 ## 4. Kiến trúc mô hình
 
-Mô hình sử dụng kiến trúc **Multimodal Late Fusion**.
+Mô hình sử dụng kiến trúc **Multimodal Late Fusion**, kết hợp thông tin từ hai nguồn dữ liệu:
+
+* **Hình ảnh:** ảnh X-quang Frontal và Lateral.
+* **Văn bản:** thông tin từ báo cáo lâm sàng đã được chuyển thành semantic embedding.
+
+Hai ảnh X-quang được xử lý bởi **chung một Image Encoder** dựa trên kiến trúc Multi-Scale DenseNet. Đặc trưng hình ảnh và văn bản sau đó được kết hợp tại tầng Fusion và đưa qua các lớp fully connected để thực hiện dự đoán đa nhãn.
 
 ![Kiến trúc mô hình](results/figures/architecture.png)
 
-### 4.1. Image Encoder
-
-Image encoder được xây dựng dựa trên ý tưởng của **DenseNet**, kết hợp với các convolution ở nhiều spatial scale.
-
-Mỗi Multi-Scale Layer gồm:
-
-* `1×1` convolution bottleneck
-* Depthwise Separable `3×3` convolution
-* Depthwise Separable `5×5` convolution
-* Dilated `3×3` convolution
-* Dense connection
-
-Image encoder tạo ra vector đặc trưng 768 chiều.
-
-Hai ảnh Frontal và Lateral sử dụng **chung một Image Encoder**:
-
-```text
-Frontal X-ray ──┐
-                ├── Shared Image Encoder ──→ 768
-Lateral X-ray ──┘
-```
-
----
-
-### 4.2. Text Encoder
-
-Báo cáo được chuyển thành embedding 1152 chiều bằng Sentence Transformer.
-
-Sau đó được đưa qua projection network:
-
-```text
-1152
- ↓
-Dense 768
- ↓
-Batch Normalization
- ↓
-Dropout
- ↓
-Dense 768
-```
-
-Kết quả là vector text 768 chiều.
-
----
-
-### 4.3. Multimodal Fusion
-
-Ba vector đặc trưng được nối lại:
-
-```text
-Frontal image = 768
-Lateral image = 768
-Text          = 768
-────────────────────
-Fusion        = 2304
-```
-
-Sau đó được đưa qua MLP classifier:
-
-```text
-2304
- ↓
-Dense 1024
- ↓
-Dense 512
- ↓
-Dense 256
- ↓
-Dense 9 + Sigmoid
-```
-
-Sigmoid được sử dụng ở lớp cuối vì đây là bài toán **multi-label classification**.
-
----
+Mô hình sử dụng **Sigmoid** ở tầng đầu ra, cho phép dự đoán độc lập nhiều bệnh trên cùng một mẫu.
 
 ## 5. Huấn luyện
 
@@ -260,7 +191,7 @@ Focal Loss giúp tập trung nhiều hơn vào các mẫu khó phân loại và 
 
 Các biểu đồ dưới đây thể hiện sự thay đổi của Loss và AUC trong quá trình training.
 
-![Training Loss](results\figures\training_history.png)
+![Training history](results\figures\training_history.png)
 
 ---
 
@@ -295,7 +226,7 @@ Các biểu đồ dưới đây thể hiện sự thay đổi của Loss và AUC
 
 Một phần kết quả được trực quan hóa để quan sát khả năng phân biệt giữa trường hợp **có bệnh** và **không phát hiện bệnh**.
 
-![Disease detection](results/figures/disease_detection.png)
+![Disease detection](figures\disease_confusion_matrix.png)
 
 Kết quả cho thấy mô hình có khả năng phân biệt tương đối tốt trên các lớp có số lượng mẫu đủ lớn. Các lớp hiếm như **Hernia** và **Pneumothorax** vẫn gặp nhiều khó khăn.
 
@@ -313,7 +244,6 @@ Một số kết luận chính từ quá trình thực nghiệm:
 * AUC tổng thể cao, tuy nhiên Recall vẫn còn thấp ở một số lớp.
 
 Do đó, mô hình hiện tại phù hợp hơn với mục tiêu **hỗ trợ sàng lọc / hỗ trợ chẩn đoán**, không nên được xem là một hệ thống chẩn đoán độc lập.
-
 ---
 
 ## 8. Hạn chế
