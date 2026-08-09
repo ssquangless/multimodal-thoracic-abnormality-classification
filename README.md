@@ -191,7 +191,7 @@ Focal Loss giúp tập trung nhiều hơn vào các mẫu khó phân loại và 
 
 Các biểu đồ dưới đây thể hiện sự thay đổi của Loss và AUC trong quá trình training.
 
-![Training history](results\figures\training_history.png)
+![Training history](results/figures/training_history.png)
 
 ---
 
@@ -226,7 +226,7 @@ Các biểu đồ dưới đây thể hiện sự thay đổi của Loss và AUC
 
 Một phần kết quả được trực quan hóa để quan sát khả năng phân biệt giữa trường hợp **có bệnh** và **không phát hiện bệnh**.
 
-![Disease detection](figures\disease_confusion_matrix.png)
+![Disease detection](results/figures/disease_confusion_matrix.png)
 
 Kết quả cho thấy mô hình có khả năng phân biệt tương đối tốt trên các lớp có số lượng mẫu đủ lớn. Các lớp hiếm như **Hernia** và **Pneumothorax** vẫn gặp nhiều khó khăn.
 
